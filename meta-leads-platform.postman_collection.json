@@ -1,0 +1,830 @@
+{
+  "info": {
+    "name": "Meta Leads Platform API",
+    "description": "Colección completa de endpoints para Meta Leads Platform - WhatsApp Cloud API y Leads Management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "2.0.0"
+  },
+  "item": [
+    {
+      "name": "Health & Status",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Service is OK', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql('OK');",
+                  "});",
+                  "",
+                  "pm.test('Database check is OK', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.checks.database).to.eql('OK');",
+                  "});",
+                  "",
+                  "pm.test('Cache check is OK', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.checks.cache).to.eql('OK');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Verifica el estado general del servicio"
+          }
+        },
+        {
+          "name": "Readiness Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ready",
+              "host": ["{{base_url}}"],
+              "path": ["ready"]
+            },
+            "description": "Verifica si el servicio está listo para recibir tráfico"
+          }
+        },
+        {
+          "name": "Liveness Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/live",
+              "host": ["{{base_url}}"],
+              "path": ["live"]
+            },
+            "description": "Verifica si el servicio está vivo"
+          }
+        },
+        {
+          "name": "Service Stats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has uptime', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('uptime');",
+                  "});",
+                  "",
+                  "pm.test('Response has memory info', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('memory');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/stats",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "stats"]
+            },
+            "description": "Obtiene estadísticas del servicio"
+          }
+        }
+      ]
+    },
+    {
+      "name": "WhatsApp",
+      "item": [
+        {
+          "name": "Conversations",
+          "item": [
+            {
+              "name": "Get All Conversations",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Response has conversations array', function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.conversations).to.be.an('array');",
+                      "});",
+                      "",
+                      "// Save first conversation ID if exists",
+                      "var jsonData = pm.response.json();",
+                      "if (jsonData.data.conversations.length > 0) {",
+                      "    pm.environment.set('conversation_id', jsonData.data.conversations[0].id);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}{{api_prefix}}/whatsapp/conversations?status=active&limit=20&offset=0",
+                  "host": ["{{base_url}}"],
+                  "path": ["{{api_prefix}}", "whatsapp", "conversations"],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "description": "active, archived, blocked"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "0"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Conversation Messages",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}{{api_prefix}}/whatsapp/conversations/{{conversation_id}}/messages?limit=50",
+                  "host": ["{{base_url}}"],
+                  "path": ["{{api_prefix}}", "whatsapp", "conversations", "{{conversation_id}}", "messages"],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "50"
+                    },
+                    {
+                      "key": "before",
+                      "value": "2024-01-01T00:00:00Z",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Obtiene mensajes de una conversación específica"
+              }
+            },
+            {
+              "name": "Update Conversation",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"archived\",\n  \"metadata\": {\n    \"notes\": \"Cliente no respondió\",\n    \"archived_by\": \"admin\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}{{api_prefix}}/whatsapp/conversations/{{conversation_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["{{api_prefix}}", "whatsapp", "conversations", "{{conversation_id}}"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send Messages",
+          "item": [
+            {
+              "name": "Send Text Message",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Job was queued', function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.status).to.eql('queued');",
+                      "    pm.environment.set('job_id', jsonData.data.job_id);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"to\": \"{{test_phone}}\",\n  \"text\": \"Hola! Este es un mensaje de prueba desde Meta Leads Platform 🚀\",\n  \"preview_url\": false\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}{{api_prefix}}/whatsapp/send/text",
+                  "host": ["{{base_url}}"],
+                  "path": ["{{api_prefix}}", "whatsapp", "send", "text"]
+                }
+              }
+            },
+            {
+              "name": "Send Image",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"to\": \"{{test_phone}}\",\n  \"image_url\": \"https://images.unsplash.com/photo-1516116216624-53e697fedbea?w=800\",\n  \"caption\": \"Esta es una imagen de prueba 📷\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}{{api_prefix}}/whatsapp/send/image",
+                  "host": ["{{base_url}}"],
+                  "path": ["{{api_prefix}}", "whatsapp", "send", "image"]
+                }
+              }
+            },
+            {
+              "name": "Send Template",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"to\": \"{{test_phone}}\",\n  \"template_name\": \"hello_world\",\n  \"language_code\": \"es\",\n  \"components\": [\n    {\n      \"type\": \"body\",\n      \"parameters\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"Usuario de Prueba\"\n        }\n      ]\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}{{api_prefix}}/whatsapp/send/template",
+                  "host": ["{{base_url}}"],
+                  "path": ["{{api_prefix}}", "whatsapp", "send", "template"]
+                },
+                "description": "Envía un template pre-aprobado de WhatsApp"
+              }
+            }
+          ]
+        },
+        {
+          "name": "WhatsApp Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/whatsapp/stats",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "whatsapp", "stats"]
+            },
+            "description": "Estadísticas de WhatsApp"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leads",
+      "item": [
+        {
+          "name": "Get All Leads",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has leads array', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.leads).to.be.an('array');",
+                  "});",
+                  "",
+                  "// Save first lead ID if exists",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data.leads.length > 0) {",
+                  "    pm.environment.set('lead_id', jsonData.data.leads[0].id);",
+                  "    if (jsonData.data.leads[0].form_id) {",
+                  "        pm.environment.set('form_id', jsonData.data.leads[0].form_id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/leads?limit=20&offset=0",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "leads"],
+              "query": [
+                {
+                  "key": "form_id",
+                  "value": "{{form_id}}",
+                  "disabled": true
+                },
+                {
+                  "key": "processed",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "date_from",
+                  "value": "2024-01-01",
+                  "disabled": true
+                },
+                {
+                  "key": "date_to",
+                  "value": "2024-12-31",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "gmail.com",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Lead by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/leads/{{lead_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "leads", "{{lead_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Lead",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processed\": true,\n  \"metadata\": {\n    \"notes\": \"Cliente contactado vía WhatsApp\",\n    \"status\": \"qualified\",\n    \"assigned_to\": \"sales_team_1\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/leads/{{lead_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "leads", "{{lead_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Sync Historical Leads",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.job_id) {",
+                  "    pm.environment.set('job_id', jsonData.data.job_id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/leads/sync/{{form_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "leads", "sync", "{{form_id}}"]
+            },
+            "description": "Sincroniza leads históricos de un formulario"
+          }
+        },
+        {
+          "name": "Leads Summary Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/leads/stats/summary",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "leads", "stats", "summary"]
+            }
+          }
+        },
+        {
+          "name": "Leads by Form Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/leads/stats/by-form",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "leads", "stats", "by-form"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forms",
+      "item": [
+        {
+          "name": "Get Forms by Page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.forms && jsonData.data.forms.length > 0) {",
+                  "    pm.environment.set('form_id', jsonData.data.forms[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/forms/page/{{page_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "forms", "page", "{{page_id}}"]
+            },
+            "description": "Obtiene todos los formularios de una página de Facebook"
+          }
+        },
+        {
+          "name": "Get Form by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/forms/{{form_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "forms", "{{form_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Form Leads",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/forms/{{form_id}}/leads?limit=20&offset=0",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "forms", "{{form_id}}", "leads"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Obtiene los leads de un formulario específico desde la base de datos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/analytics/dashboard",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "analytics", "dashboard"]
+            },
+            "description": "Dashboard general con todas las métricas"
+          }
+        },
+        {
+          "name": "Leads Timeline",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/analytics/leads/timeline?days=30",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "analytics", "leads", "timeline"],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "30",
+                  "description": "Número de días (1-90)"
+                }
+              ]
+            },
+            "description": "Timeline de leads por día"
+          }
+        },
+        {
+          "name": "Campaign Performance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/analytics/campaigns/performance",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "analytics", "campaigns", "performance"]
+            },
+            "description": "Performance de campañas"
+          }
+        },
+        {
+          "name": "Top Conversations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/analytics/whatsapp/top-conversations?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "analytics", "whatsapp", "top-conversations"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Jobs Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/analytics/jobs/stats",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "analytics", "jobs", "stats"]
+            },
+            "description": "Estadísticas de jobs procesados"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cache & Admin",
+      "item": [
+        {
+          "name": "Cache Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/cache/stats",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "cache", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Clear All Cache",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/cache/clear",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "cache", "clear"]
+            }
+          }
+        },
+        {
+          "name": "Clear Cache by Pattern",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pattern\": \"meta:lead:*\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/cache/clear",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "cache", "clear"]
+            }
+          }
+        },
+        {
+          "name": "Get Job Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/jobs/{{job_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["{{api_prefix}}", "jobs", "{{job_id}}"]
+            },
+            "description": "Obtiene el estado de un job específico"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks (Testing)",
+      "item": [
+        {
+          "name": "WhatsApp Webhook Verify",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{webhook_url}}/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=YOUR_VERIFY_TOKEN&hub.challenge=test_challenge",
+              "host": ["{{webhook_url}}"],
+              "path": ["webhooks", "whatsapp"],
+              "query": [
+                {
+                  "key": "hub.mode",
+                  "value": "subscribe"
+                },
+                {
+                  "key": "hub.verify_token",
+                  "value": "YOUR_VERIFY_TOKEN",
+                  "description": "Reemplazar con tu WHATSAPP_WEBHOOK_VERIFY_TOKEN"
+                },
+                {
+                  "key": "hub.challenge",
+                  "value": "test_challenge"
+                }
+              ]
+            },
+            "description": "Simula la verificación de webhook de WhatsApp"
+          }
+        },
+        {
+          "name": "Meta Leads Webhook Verify",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{webhook_url}}/webhooks/meta-leads?hub.mode=subscribe&hub.verify_token=YOUR_VERIFY_TOKEN&hub.challenge=test_challenge",
+              "host": ["{{webhook_url}}"],
+              "path": ["webhooks", "meta-leads"],
+              "query": [
+                {
+                  "key": "hub.mode",
+                  "value": "subscribe"
+                },
+                {
+                  "key": "hub.verify_token",
+                  "value": "YOUR_VERIFY_TOKEN",
+                  "description": "Reemplazar con tu META_WEBHOOK_VERIFY_TOKEN"
+                },
+                {
+                  "key": "hub.challenge",
+                  "value": "test_challenge"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Test WhatsApp Incoming Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"WHATSAPP_BUSINESS_ACCOUNT_ID\",\n      \"changes\": [\n        {\n          \"value\": {\n            \"messaging_product\": \"whatsapp\",\n            \"metadata\": {\n              \"display_phone_number\": \"15551234567\",\n              \"phone_number_id\": \"PHONE_NUMBER_ID\"\n            },\n            \"contacts\": [\n              {\n                \"profile\": {\n                  \"name\": \"Test User\"\n                },\n                \"wa_id\": \"595981123456\"\n              }\n            ],\n            \"messages\": [\n              {\n                \"from\": \"595981123456\",\n                \"id\": \"wamid.test123\",\n                \"timestamp\": \"1234567890\",\n                \"type\": \"text\",\n                \"text\": {\n                  \"body\": \"Hola, necesito información\"\n                }\n              }\n            ]\n          },\n          \"field\": \"messages\"\n        }\n      ]\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{webhook_url}}/webhooks/whatsapp",
+              "host": ["{{webhook_url}}"],
+              "path": ["webhooks", "whatsapp"]
+            },
+            "description": "Simula un mensaje entrante de WhatsApp"
+          }
+        },
+        {
+          "name": "Test Meta Lead Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"object\": \"page\",\n  \"entry\": [\n    {\n      \"id\": \"PAGE_ID\",\n      \"time\": 1234567890,\n      \"changes\": [\n        {\n          \"field\": \"leadgen\",\n          \"value\": {\n            \"ad_id\": \"123456789\",\n            \"form_id\": \"FORM_ID\",\n            \"leadgen_id\": \"LEAD_ID_123\",\n            \"created_time\": 1234567890,\n            \"page_id\": \"PAGE_ID\",\n            \"adgroup_id\": \"987654321\"\n          }\n        }\n      ]\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{webhook_url}}/webhooks/meta-leads",
+              "host": ["{{webhook_url}}"],
+              "path": ["webhooks", "meta-leads"]
+            },
+            "description": "Simula un nuevo lead de Meta"
+          }
+        }
+      ]
+    }
+  ]
+}
